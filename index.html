@@ -107,7 +107,7 @@ body.panning { -webkit-user-select: none; user-select: none; }
 /* elevated cable: the line drawn at true altitude above the plan */
 .air { pointer-events: none; }
 .air-cable { fill: none; stroke: var(--blue); stroke-width: 1.4; }      /* the cable between the stations, in 3D: blue (the cabins stay black) */
-.air-stem { stroke: var(--graphite); stroke-width: .7; stroke-dasharray: 1.5 2.5; }
+.air-stem { stroke: var(--graphite); stroke-width: .7; stroke-dasharray: 1.5 2.5; } .air-pyl { fill: none; stroke: #6F7A82; stroke-width: .8; stroke-linecap: round; } .plan-pyl { fill: none; stroke: var(--ink); stroke-width: 1.1; pointer-events: none; }
 .air-foot { fill: none; stroke: var(--ink); stroke-width: .8; }
 .m-ground { fill: var(--paper); }
 .m-sea { fill: var(--sea); }
@@ -511,7 +511,7 @@ body:not([data-level="lebanon"]) #hero, #app:not([data-level="lebanon"]) ~ #hero
 .st.hover .alt { opacity: 1; }
 #lineNav svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
 #lineNav .terrain { fill: var(--ink); fill-opacity: .07; stroke: var(--ink); stroke-opacity: .45; stroke-width: .8; }
-#lineNav .cable { fill: none; stroke: var(--cedar); stroke-width: 1.2; }
+#lineNav .cable { fill: none; stroke: var(--cedar); stroke-width: 1.2; } #lineNav .pyl { stroke: var(--graphite); stroke-width: 1.1; }
 #lineNav .grid { stroke: var(--ink); stroke-opacity: .12; stroke-width: .8; stroke-dasharray: 1 3; }
 #lineNav .gl { font-size: 9px; fill: var(--graphite); font-family: var(--f); }
 #lineNav .sd { fill: var(--sheet); stroke: var(--ink); stroke-width: 1; }
@@ -534,7 +534,7 @@ body:not([data-level="lebanon"]) #hero, #app:not([data-level="lebanon"]) ~ #hero
 .ls-ax { font-size: 10px; fill: var(--graphite); letter-spacing: .04em; }
 .ls-ground { fill: var(--ink); fill-opacity: .06; }
 .ls-groundline { fill: none; stroke: var(--ink); stroke-width: 1; stroke-linejoin: round; }
-.ls-cable { fill: none; stroke: var(--cedar); stroke-width: 1.4; }
+.ls-cable { fill: none; stroke: var(--cedar); stroke-width: 1.4; } .ls-pyl { fill: none; stroke: var(--graphite); stroke-width: .9; stroke-linejoin: round; }
 .ls-st { stroke: var(--ink); stroke-opacity: .35; stroke-width: 1; stroke-dasharray: 1 3; }
 .ls-dot { fill: var(--sheet); stroke: var(--ink); stroke-width: 1.1; }
 .ls-lab { cursor: pointer; }
@@ -2258,6 +2258,30 @@ STATIONS.forEach((s, i) => { LINE_NODES.push(s); const m = MID_STATIONS.find(q =
 const midName = m => i18n('mid.name', { n: m.num.slice(1) });
 
 /* ---------------------------------------------------------------------
+   PYLONS — 40 m steel lattice towers carrying the main-line cable.
+   About one every kilometre, spaced evenly between the stations and
+   mid-stations, with extra towers where the ground breaks over a crest so
+   the cable never comes closer than ~15 m to the slope. Across the two deep
+   valleys (after Aaqoura, and between Aaqoura and Warde) there are no towers
+   inside: one stands on each rim and the cable crosses in a single span.
+   The cable rests on the stations and mid-stations at their own altitude
+   and on every tower top (ground under the tower + 40 m, ground taken from
+   LINE_PROFILE). Chainages in km from Ehden / Arz.
+   --------------------------------------------------------------------- */
+const PYLON_H = 40;
+const VALLEY_SPANS = [[20.80, 22.13], [26.13, 27.67]];    // rim to rim, no tower in between
+const PYLON_KM = [0.31, 1.427, 2.543, 3.86, 4.695, 5.53, 6.425, 7.75, 8.77, 9.79, 10.81, 11.83, 12.85, 14.942, 16.013, 17.085, 18.157, 19.228, 20.3, 22.13, 23.053, 23.977, 24.9, 26.13, 27.67, 29.51, 30.52, 31.53, 32.54, 33.55, 34.56, 35.57, 36.58, 38.12, 40.12, 41.01];
+const PYLONS = PYLON_KM.map((c, i) => {
+  let k = 1; while (k < LINE_NODES.length - 1 && LINE_NODES[k].chainage < c) k++;
+  const a = LINE_NODES[k - 1], b = LINE_NODES[k], t = (c - a.chainage) / (b.chainage - a.chainage || 1);
+  const ground = groundAt(c);
+  return { pylon: true, num: i + 1, chainage: c, chain: c, lat: a.lat + (b.lat - a.lat) * t, lon: a.lon + (b.lon - a.lon) * t,
+           ground, alt: Math.round(ground + PYLON_H), rim: VALLEY_SPANS.some(v => v.includes(c)) };
+});
+// every point the cable rests on, north to south: stations, mid-stations and towers
+const CABLE_PTS = [...LINE_NODES, ...PYLONS].sort((p, q) => p.chainage - q.chainage);
+
+/* ---------------------------------------------------------------------
    BRANCH AND LOCAL LINES — exact points from the Google Earth project
    (Untitled project.kml). [lat, lon, ground m, name or ''].
    Branches: straight from their main station to the branch end.
@@ -2468,7 +2492,7 @@ const I18N = {
     'about.p2': 'Five stations, from Ehden / Arz in the north to Sannine in the south, each read at the scale of the country, the line, the site and the building.',
     'view.plan': 'Topography', 'view.3d': 'Perspective',
     'ls.title': 'Long section',
-    'ls.lead': 'Ground along the route from Ehden / Arz to Sannine, with the cable drawn as straight spans between the stations and the mid-stations (M1–M4).',
+    'ls.lead': 'Ground along the route from Ehden / Arz to Sannine. The cable rests on the stations, the mid-stations (M1–M4) and 36 steel towers 40 m high, about one every kilometre; over the two deep valleys after Aaqoura it spans from rim to rim.',
     'v.fit': 'Fit', 'v.back': 'Back to station', 'v.backTech': 'Back to the file', 'v.prev': 'Previous drawing', 'v.next': 'Next drawing',
     'v.hint': 'Scroll or pinch to zoom, drag to pan, double-click to zoom in',
     'crumb.here': 'Current location', 'crumb.lebanon': 'Lebanon', 'crumb.top': 'Top view', 'crumb.station': 'Station',
@@ -2551,7 +2575,7 @@ const I18N = {
     'about.p2': 'Cinq stations, d’Ehden / Arz au nord à Sannine au sud, chacune lue à l’échelle du pays, de la ligne, du site et du bâtiment.',
     'view.plan': 'Topographie', 'view.3d': 'Perspective',
     'ls.title': 'Coupe longitudinale',
-    'ls.lead': 'Le terrain le long du tracé, d’Ehden / Arz à Sannine, avec le câble tracé en portées droites entre les stations et les stations intermédiaires (M1–M4).',
+    'ls.lead': 'Le terrain le long du tracé, d’Ehden / Arz à Sannine. Le câble repose sur les stations, les stations intermédiaires (M1–M4) et 36 pylônes en acier de 40 m, environ un par kilomètre ; au-dessus des deux vallées profondes après Aaqoura, il passe d’un bord à l’autre.',
     'v.fit': 'Ajuster', 'v.back': 'Retour à la station', 'v.backTech': 'Retour au dossier', 'v.prev': 'Dessin précédent', 'v.next': 'Dessin suivant',
     'v.hint': 'Faites défiler ou pincez pour zoomer, glissez pour vous déplacer, double-cliquez pour agrandir',
     'crumb.here': 'Position actuelle', 'crumb.lebanon': 'Liban', 'crumb.top': 'Vue de dessus', 'crumb.station': 'Station',
@@ -2634,7 +2658,7 @@ const I18N = {
     'about.p2': 'خمس محطات، من إهدن / الأرز شمالاً إلى صنين جنوباً، تُقرأ كلٌّ منها على مقياس البلد والخط والموقع والمبنى.',
     'view.plan': 'الطبوغرافيا', 'view.3d': 'منظور',
     'ls.title': 'المقطع الطولي',
-    'ls.lead': 'الأرض على امتداد المسار من إهدن / الأرز إلى صنين، مع رسم الكابل امتداداتٍ مستقيمة بين المحطات والمحطات الوسطى (M1–M4).',
+    'ls.lead': 'الأرض على امتداد المسار من إهدن / الأرز إلى صنين. يرتكز الكابل على المحطات والمحطات الوسطى (M1–M4) و36 برجاً فولاذياً بارتفاع 40 m، نحو برج كل كيلومتر؛ وفوق الواديين العميقين بعد العاقورة يمتدّ من حافة إلى أخرى.',
     'v.fit': 'ملاءمة', 'v.back': 'العودة إلى المحطة', 'v.backTech': 'العودة إلى الملف', 'v.prev': 'الرسم السابق', 'v.next': 'الرسم التالي',
     'v.hint': 'مرّر أو باعد بين إصبعين للتكبير، اسحب للتحريك، انقر مرتين للتكبير',
     'crumb.here': 'الموقع الحالي', 'crumb.lebanon': 'لبنان', 'crumb.top': 'منظر علوي', 'crumb.station': 'المحطة',
@@ -3606,6 +3630,8 @@ const MapView = (() => {
     svgEl('circle', { r: 3.4, class: 'core' }, O.probe);
     // the cable at true altitude, with a stem down to each station's position on the plan
     O.air = svgEl('g', { class: 'air' }, ov);
+    O.pylPlan = svgEl('path', { class: 'plan-pyl' }, ov);                        // towers in plan: short bars across the line
+    O.pyls = PYLONS.map(() => svgEl('path', { class: 'air-pyl' }, O.air));      // towers under the cable
     O.cable = svgEl('path', { class: 'air-cable' }, O.air);
     O.stems = LINE_NODES.map(() => ({
       stem: svgEl('line', { class: 'air-stem' }, O.air),
@@ -3678,6 +3704,29 @@ const MapView = (() => {
       // every point of the cable (stations and mid-stations), for the cable, its pins and the cabins
       const nGround = LINE_NODES.map(n => n.mid ? toScreen(n.x, n.y, groundAlt(n)) : grounds[STATIONS.indexOf(n)]);
       const nHead = nGround.map(g => [g[0], g[1] - pin, g[2]]);
+      // towers: standing on the relief, their tops at the same lift as the stations' pins
+      const pGround = PYLONS.map(p => {
+        if (p.x === undefined) { const q = project(p.lat, p.lon); p.x = q[0]; p.y = q[1]; }
+        return toScreen(p.x, p.y, Math.max(0, Terrain.height(p.lat, p.lon, 5)));
+      });
+      const pHead = pGround.map(g => [g[0], g[1] - pin, g[2]]);
+      O.cableHeads = CABLE_PTS.map(p => p.pylon ? pHead[p.num - 1] : nHead[LINE_NODES.indexOf(p)]);
+      // plan: each tower is a short bar across the line (fades out as the view tilts)
+      O.pylPlan.style.opacity = (1 - t).toFixed(3);
+      if (t < .99) {
+        let d = '', last = null;
+        const gpts = CABLE_PTS.map(p => p.pylon ? pGround[p.num - 1] : nGround[LINE_NODES.indexOf(p)]);
+        CABLE_PTS.forEach((p, k) => {
+          if (!p.pylon) return;
+          const [gx, gy, w] = gpts[k];
+          if (w < .2 || (last && Math.hypot(gx - last[0], gy - last[1]) < 9)) return;
+          last = [gx, gy];
+          const A = gpts[k - 1], B = gpts[k + 1], dx = B[0] - A[0], dy = B[1] - A[1], L = Math.hypot(dx, dy) || 1;
+          const nx = -dy / L * 3.2, ny = dx / L * 3.2;
+          d += `M${(gx - nx).toFixed(1)} ${(gy - ny).toFixed(1)}L${(gx + nx).toFixed(1)} ${(gy + ny).toFixed(1)}`;
+        });
+        O.pylPlan.setAttribute('d', d);
+      }
       O.mids.forEach(q => { const k = LINE_NODES.indexOf(q.m); tr(q.el, nHead[k][0], nHead[k][1]); q.el.style.opacity = (nHead[k][2] < .2 ? 0 : 1); });
       // in perspective, names fade into the haze with distance and vanish behind the eye
       const hy = parseFloat(haze.style.getPropertyValue('--hy')) || 0, fade = (y, w) => w < .2 ? 0 : lerp(1, clamp((y - hy - H * .02) / (H * .14), 0, 1), V.t);
@@ -3708,7 +3757,20 @@ const MapView = (() => {
       O.air.style.opacity = t.toFixed(3);
       $('#network').style.opacity = (1 - t).toFixed(3);
       if (t > .01) {
-        O.cable.setAttribute('d', 'M' + nHead.map(h => h[0].toFixed(1) + ' ' + h[1].toFixed(1)).join('L'));
+        O.cable.setAttribute('d', 'M' + O.cableHeads.map(h => h[0].toFixed(1) + ' ' + h[1].toFixed(1)).join('L'));
+        // a tower is drawn when it stands far enough from the last one drawn on screen (no picket fence when zoomed out)
+        let last = null;
+        pGround.forEach(([gx, gy, w], k) => {
+          const [hx, hy] = pHead[k], hh = gy - hy;
+          if (w < .2 || hh < 4 || (last && Math.hypot(gx - last[0], gy - last[1]) < 14)) { O.pyls[k].setAttribute('d', ''); return; }
+          last = [gx, gy];
+          const b = Math.max(1.4, hh * .11), a = Math.max(.5, hh * .035), arm = Math.max(2.6, hh * .2);
+          const L = f => [gx - b + (b - a) * f, gy - hh * f], R = f => [gx + b - (b - a) * f, gy - hh * f];
+          const P = q => q[0].toFixed(1) + ' ' + q[1].toFixed(1);
+          let d = `M${P(L(0))}L${P(L(1))}M${P(R(0))}L${P(R(1))}M${(hx - arm).toFixed(1)} ${hy.toFixed(1)}H${(hx + arm).toFixed(1)}`;
+          if (hh > 12) [[0, .33], [.33, .66], [.66, 1]].forEach(([f0, f1]) => { d += `M${P(L(f0))}L${P(R(f1))}M${P(R(f0))}L${P(L(f1))}`; });
+          O.pyls[k].setAttribute('d', d);
+        });
         nGround.forEach(([gx, gy], k) => {
           O.stems[k].stem.setAttribute('x1', gx); O.stems[k].stem.setAttribute('y1', gy);
           O.stems[k].stem.setAttribute('x2', nHead[k][0]); O.stems[k].stem.setAttribute('y2', nHead[k][1] + 4);
@@ -3740,6 +3802,14 @@ const MapView = (() => {
     // cabins travel continuously along each span (ping-pong), riding the cable
     O.cabins.forEach(c => {
       const q = ((now / 16000) + c.ph) % 2, u = q < 1 ? q : 2 - q;
+      const H = O.cableHeads;
+      if (H) {     // along the cable, span by span between the towers
+        const ch = c.a.chainage + (c.b.chainage - c.a.chainage) * u;
+        let k = 1; while (k < CABLE_PTS.length - 1 && CABLE_PTS[k].chainage < ch) k++;
+        const A = CABLE_PTS[k - 1], B = CABLE_PTS[k], v = (ch - A.chainage) / (B.chainage - A.chainage || 1);
+        c.el.setAttribute('transform', `translate(${lerp(H[k - 1][0], H[k][0], v).toFixed(1)} ${lerp(H[k - 1][1], H[k][1], v).toFixed(1)})`);
+        return;
+      }
       const [x, y] = toScreen(lerp(c.a.x, c.b.x, u), lerp(c.a.y, c.b.y, u), lerp(groundAlt(c.a), groundAlt(c.b), u));
       c.el.setAttribute('transform', `translate(${x.toFixed(1)} ${(y - 26 * t).toFixed(1)})`);
     });
@@ -4461,7 +4531,12 @@ const LineNav = (() => {
     const pts = prof.samples.map(s => map(s.c, s.h));
     const baseA = vert ? [[x0, pts[pts.length - 1][1]], [x0, pts[0][1]]] : [[pts[pts.length - 1][0], y1], [pts[0][0], y1]];
     svgEl('path', { class: 'terrain', d: 'M' + pts.concat(baseA).map(p => p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join('L') + 'Z' }, svg);
-    svgEl('path', { class: 'cable', d: 'M' + LINE_NODES.map(s => map(s.chain, s.alt).map(v => v.toFixed(1)).join(' ')).join('L') }, svg);
+    // towers (true height, 40 m), then the cable resting on stations, mid-stations and tower tops
+    PYLONS.forEach(p => {
+      const [gx, gy] = map(p.chain, p.ground), [tx, ty] = map(p.chain, p.alt);
+      svgEl('line', { x1: gx.toFixed(1), y1: gy.toFixed(1), x2: tx.toFixed(1), y2: ty.toFixed(1), class: 'pyl' }, svg);
+    });
+    svgEl('path', { class: 'cable', d: 'M' + CABLE_PTS.map(s => map(s.chain ?? s.chainage, s.alt).map(v => v.toFixed(1)).join(' ')).join('L') }, svg);
     // mid-stations: small open squares on the cable, named above
     MID_STATIONS.forEach(m => {
       const [x, y] = map(m.chain, m.alt);
@@ -4588,10 +4663,10 @@ const LongSection = (() => {
   let geo = null;
 
   // cable height at a chainage (straight span between the two stations around it)
-  function cableAt(c) {
-    for (let k = 1; k < LINE_NODES.length; k++) {
-      const a = LINE_NODES[k - 1], b = LINE_NODES[k];
-      if (c <= b.chain) return a.alt + (b.alt - a.alt) * (c - a.chain) / (b.chain - a.chain || 1);
+  function cableAt(c) {      // straight between the points it rests on: stations, mid-stations, tower tops
+    for (let k = 1; k < CABLE_PTS.length; k++) {
+      const a = CABLE_PTS[k - 1], b = CABLE_PTS[k], ca = a.chain ?? a.chainage, cb = b.chain ?? b.chainage;
+      if (c <= cb) return a.alt + (b.alt - a.alt) * (c - ca) / (cb - ca || 1);
     }
     return STATIONS[STATIONS.length - 1].alt;
   }
@@ -4641,7 +4716,12 @@ const LongSection = (() => {
       t.textContent = i18n('ls.' + lab, { h: fmtInt(Math.round(s.h)) });
     });
     // cable and stations
-    svgEl('path', { class: 'ls-cable', d: 'M' + LINE_NODES.map(s => X(s.chain).toFixed(1) + ' ' + Y(s.alt).toFixed(1)).join('L') }, svg);
+    // towers: 40 m steel pylons, with a short cross-arm at the top
+    PYLONS.forEach(p => {
+      const x = X(p.chain), y0 = Y(p.ground), y1 = Y(p.alt);
+      svgEl('path', { class: 'ls-pyl' + (p.rim ? ' rim' : ''), d: `M${(x - 1.6).toFixed(1)} ${y0.toFixed(1)}L${x.toFixed(1)} ${y1.toFixed(1)}L${(x + 1.6).toFixed(1)} ${y0.toFixed(1)}M${(x - 2.6).toFixed(1)} ${y1.toFixed(1)}H${(x + 2.6).toFixed(1)}` }, svg);
+    });
+    svgEl('path', { class: 'ls-cable', d: 'M' + CABLE_PTS.map(s => X(s.chain ?? s.chainage).toFixed(1) + ' ' + Y(s.alt).toFixed(1)).join('L') }, svg);
     MID_STATIONS.forEach(md => {
       const x = X(md.chain), y = Y(md.alt);
       svgEl('line', { x1: x, x2: x, y1: y + 6, y2: m.t + H, class: 'ls-mst' }, svg);
