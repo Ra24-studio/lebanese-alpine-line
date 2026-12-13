@@ -2170,6 +2170,11 @@ const STATIONS = [
       // sections from the AutoCAD file (all linework as drawn), rendered in the plans' palette, with trees in elevation
       sections: [{ key: 'section-aa', title: 'Section A-A · looking north-east', ratio: 8363 / 1594, span: 12, scale: 'Section' },
                  { key: 'section-bb', title: 'Section B-B · looking south-east', ratio: 8363 / 1856, span: 12, scale: 'Section' }],
+      // the four elevations from the AutoCAD file, rendered like Ehden's: roof tone under the blue hatch, glazing, real ground, trees
+      elevations: [{ key: 'elevation-ne', title: 'North-east elevation · looking south-west', ratio: 4710 / 1071, span: 6, scale: 'Elevation' },
+                   { key: 'elevation-sw', title: 'South-west elevation · looking north-east', ratio: 4710 / 1071, span: 6, scale: 'Elevation' },
+                   { key: 'elevation-nw', title: 'North-west elevation · looking south-east', ratio: 8631 / 1071, span: 12, scale: 'Elevation' },
+                   { key: 'elevation-se', title: 'South-east elevation · looking north-west', ratio: 8631 / 1071, span: 12, scale: 'Elevation' }],
       // renders: the coffee shop and bike rental (winter picture; its summer twin fades in with the season lever)
       renders: [{ key: 'render-cafe', title: 'Coffee shop and bike rental', ratio: 1728 / 731, lock: true, span: 12, scale: 'Render' },
                 { key: 'render-perspective', title: 'Exterior perspective', ratio: 1208 / 699, lock: true, span: 6, scale: 'Render' },
@@ -9830,6 +9835,10 @@ window.EMBEDDED_ASSETS = {
   'arz-aaqoura/render-cafe': 'a/041bad64a2e7.webp',
   'arz-aaqoura/section-aa': 'a/363d03528395.webp',
   'arz-aaqoura/section-bb': 'a/2632077a347d.webp',
+  'arz-aaqoura/elevation-ne': 'a/239159efc423.webp',
+  'arz-aaqoura/elevation-sw': 'a/9fcf8493a826.webp',
+  'arz-aaqoura/elevation-nw': 'a/f6e356005816.webp',
+  'arz-aaqoura/elevation-se': 'a/611ce2274801.webp',
   'arz-aaqoura/site-plan': 'a/fe36f018a2d6.webp',
   'warde/plan-02': 'a/f0390da9256a.webp',
   'warde/plan-03': 'a/0f72f3f3ad4f.webp',
