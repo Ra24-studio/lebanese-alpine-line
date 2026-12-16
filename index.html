@@ -1356,6 +1356,35 @@ html[lang="ar"] .sx-bar .lab { direction: rtl; text-align: left; }
 #cc-lines .in-ln-vis.branch .in-ln-cable > line, #cc-lines .in-ln-vis.local .in-ln-cable > line { stroke: var(--dark); }
 #cc-lines .in-seats i { background: var(--dark); } #cc-lines .in-ln-vis.main .in-seats i { background: var(--blue); }
 #cc-lines { margin-top: 40px; }
+
+/* concept · the 3S rope system */
+#cc-3s { margin-top: 40px; }
+#cc-3s .g3-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; margin: 28px 0 10px; border-top: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); padding-top: 18px; }
+#cc-3s figure { margin: 0; }
+#cc-3s .g3-k { font-size: var(--t-xs); font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--blue); margin-bottom: 10px; }
+#cc-3s .g3-k b { margin-right: 6px; }
+#cc-3s .g3-svg { width: 100%; height: auto; display: block; direction: ltr; overflow: visible; }
+#cc-3s .g3-cap { text-align: center; font-size: var(--t-xs); margin: 6px 0 0; }
+.g3-svg .g3-fill { fill: color-mix(in srgb, var(--ink) 12%, var(--paper)); stroke: var(--ink); stroke-width: 1.4; }
+.g3-svg .g3-fill2 { fill: var(--paper); stroke: var(--ink); stroke-width: 1.6; }
+.g3-svg .g3-glass { fill: color-mix(in srgb, var(--blue) 22%, var(--paper)); stroke: var(--ink); stroke-width: 1.1; }
+.g3-svg .g3-o { fill: none; stroke: var(--ink); stroke-width: 1.1; }
+.g3-svg .g3-rope { fill: none; stroke: var(--ink); stroke-width: 3; }
+.g3-svg .g3-thin { stroke: var(--ink); stroke-width: .8; }
+.g3-svg .g3-axis { stroke: var(--graphite); stroke-width: .7; stroke-dasharray: 4 4; }
+.g3-svg .g3-grip { fill: color-mix(in srgb, var(--blue) 30%, var(--paper)); stroke: var(--blue); stroke-width: 1.4; }
+.g3-svg .g3-haul { fill: none; stroke: var(--blue); stroke-width: 3; }
+.g3-svg .g3-track { stroke: var(--ink); stroke-width: 3; }
+.g3-svg .g3-hline { stroke: var(--blue); stroke-width: 2; }
+.g3-svg .g3-arrow { stroke: var(--blue); stroke-width: 1.4; } .g3-svg .g3-arrowh { fill: var(--blue); }
+.g3-svg .g3-lead { fill: none; stroke: var(--graphite); stroke-width: .8; } .g3-svg .g3-lead.b { stroke: var(--blue); }
+.g3-svg .g3-l { font-size: 13.5px; font-weight: 600; fill: var(--ink); } .g3-svg .g3-l.b { fill: var(--blue); }
+.g3-svg .g3-n { font-size: 11.5px; fill: var(--graphite); } .g3-svg .g3-n.b { fill: var(--blue); }
+#cc-3s .g3-perf { border-top: 1px solid color-mix(in srgb, var(--ink) 25%, transparent); margin-top: 26px; padding-top: 18px; }
+#cc-3s .g3-perf h4 { margin: 0 0 10px; font-size: var(--t-l); font-weight: 500; }
+#cc-3s .g3-perf p { max-width: 95ch; }
+#cc-3s .g3-note { font-size: var(--t-xs); }
+@media (max-width: 760px) { #cc-3s .g3-grid { grid-template-columns: 1fr; gap: 26px; } .g3-svg .g3-l { font-size: 16px; } .g3-svg .g3-n { font-size: 13px; } }
 #cc-mid .in-cmmap .l-main { stroke: var(--blue); }      /* Concept · Part 03: the main line in blue here too */
 /* 03 · the official piste maps, whole and uncropped */
 .in-rmap { margin: 0 0 8px; background: var(--sheet); padding: clamp(8px, 1.4vw, 16px); }
@@ -6386,6 +6415,8 @@ const Concept = (() => {
 
       ${Intro.linesSection()}
 
+      ${Intro.g3Section()}
+
       ${Intro.midSection()}
 
       <section class="cc cc-part2" id="cc-part2"><div class="cc-k">${T('p2.k')}</div><h3>${T('p2.t')}</h3>
@@ -7279,6 +7310,7 @@ Object.assign(I18N.en, {
   'in.cs.e': 'The trails prove the demand: people already cross these mountains on foot. The line gives them **a way in, a way out and a way back** at every station.',
   'in.c7.t': 'Three lines',
   'in.c7.p': 'The network works with **three types of gondola line**, each sized for its role: one main line along the ridge, branch links towards the resorts and towns, and short local links between slopes.',
+  'g3.t': 'The 3S gondola system', 'g3.p': 'One main line, three ropes: **two fixed track ropes** carry each cabin, **one moving haul rope** pulls it along.', 'g3.f1': 'Transverse section', 'g3.f2': 'Side elevation', 'g3.track': 'Fixed track ropes', 'g3.track.n': 'Carry the vertical load', 'g3.track.n2': 'Overlap in side view', 'g3.wheels': 'Running wheels', 'g3.haul': 'Moving haul rope', 'g3.haul2': 'Haul rope', 'g3.haul.n': 'Provides traction', 'g3.grip': 'Detachable grip', 'g3.arm': 'Suspension arm', 'g3.bogie': 'Carriage / bogie', 'g3.dir': 'Direction of travel', 'g3.c1': 'Load is transferred to the two stationary ropes.', 'g3.c2': 'Conceptual 30-person cabin for the main line.', 'g3.perf': 'Long-distance performance', 'g3.perf.p': 'The 3S system **separates support from propulsion**: two fixed track ropes carry the cabin on wheeled carriages, while one moving haul rope provides traction. This reduces the need for the haul rope to support cabin weight and can lower rolling losses and energy use over long spans. Although three ropes and more complex terminals increase initial investment, **fewer towers, stable operation in wind** and potential long-term energy and maintenance savings make 3S a suitable strategy for the Lebanese Alpine Line. Actual savings depend on the final route and operating conditions.', 'g3.note': 'Conceptual diagrams, not to scale. Technical references: Doppelmayr (All Systems); LEITNER (3S carriage); Nebelhornbahn (energy concept).',
   'in.c7.mapk': 'The lines on the map', 'in.c7.map': 'Choose a line here or above, or point at one on the map: its cabins run along it.', 'in.m.ehdenT': 'Ehden', 'in.m.arzR': 'The Cedars', 'in.m.laqlouq': 'Laqlouq', 'in.m.mzaar': 'Mzaar', 'in.m.zaarour': 'Zaarour', 'in.m.arzBase': 'Base Arz', 'in.m.megaLift': 'Mega Lift', 'in.m.jdib': 'Jabal Dib', 'in.m.faucon': 'Faucon peak', 'in.l.main': 'Main line', 'in.l.branch': 'Branch links', 'in.l.local': 'Local links',
   'in.l.main.r': 'The common line: Ehden / Arz to Sannine along the ridge',
   'in.l.branch.r': 'The derived lines: from the stations to the resorts and towns',
@@ -7454,6 +7486,7 @@ Object.assign(I18N.fr, {
   'in.cs.e': 'Les sentiers prouvent la demande : on traverse déjà ces montagnes à pied. La ligne offre **une entrée, une sortie et un retour** à chaque station.',
   'in.c7.t': 'Trois lignes',
   'in.c7.p': 'Le réseau fonctionne avec **trois types de lignes de télécabine**, chacun dimensionné pour son rôle : une ligne principale le long de la crête, des liaisons de branche vers les stations et les villes, et de courtes liaisons locales entre les pistes.',
+  'g3.t': 'Le système 3S', 'g3.p': 'Une ligne principale, trois câbles : **deux câbles porteurs fixes** portent chaque cabine, **un câble tracteur en mouvement** la fait avancer.', 'g3.f1': 'Coupe transversale', 'g3.f2': 'Élévation latérale', 'g3.track': 'Câbles porteurs fixes', 'g3.track.n': 'Portent la charge verticale', 'g3.track.n2': 'Superposés en vue latérale', 'g3.wheels': 'Galets de roulement', 'g3.haul': 'Câble tracteur en mouvement', 'g3.haul2': 'Câble tracteur', 'g3.haul.n': 'Assure la traction', 'g3.grip': 'Pince débrayable', 'g3.arm': 'Suspente', 'g3.bogie': 'Chariot / bogie', 'g3.dir': 'Sens de marche', 'g3.c1': 'La charge est reprise par les deux câbles fixes.', 'g3.c2': 'Cabine conceptuelle de 30 places pour la ligne principale.', 'g3.perf': 'Performance sur longue distance', 'g3.perf.p': 'Le système 3S **sépare le portage de la propulsion** : deux câbles porteurs fixes portent la cabine sur des chariots à galets, tandis qu’un câble tracteur en mouvement assure la traction. Le câble tracteur n’a plus à porter le poids des cabines, ce qui peut réduire les pertes de roulement et la consommation d’énergie sur les longues portées. Même si trois câbles et des gares plus complexes augmentent l’investissement initial, **moins de pylônes, une exploitation stable par vent** et de possibles économies d’énergie et d’entretien à long terme font du 3S une stratégie adaptée à la Lebanese Alpine Line. Les économies réelles dépendent du tracé final et des conditions d’exploitation.', 'g3.note': 'Schémas conceptuels, sans échelle. Références techniques : Doppelmayr (All Systems) ; LEITNER (chariot 3S) ; Nebelhornbahn (concept énergétique).',
   'in.c7.mapk': 'Les lignes sur la carte', 'in.c7.map': 'Choisissez une ligne ici ou plus haut, ou pointez-en une sur la carte : ses cabines y circulent.', 'in.m.ehdenT': 'Ehden', 'in.m.arzR': 'Les Cèdres', 'in.m.laqlouq': 'Laqlouq', 'in.m.mzaar': 'Mzaar', 'in.m.zaarour': 'Zaarour', 'in.m.arzBase': 'Base d’Arz', 'in.m.megaLift': 'Mega Lift', 'in.m.jdib': 'Jabal Dib', 'in.m.faucon': 'Pic du Faucon', 'in.l.main': 'Ligne principale', 'in.l.branch': 'Liaisons de branche', 'in.l.local': 'Liaisons locales',
   'in.l.main.r': 'La ligne commune : d’Ehden / Arz à Sannine le long de la crête',
   'in.l.branch.r': 'Les lignes dérivées : des stations vers les domaines et les villes',
@@ -7625,6 +7658,7 @@ Object.assign(I18N.ar, {
   'in.cs.e': 'الدروب تُثبت الطلب: الناس يعبرون هذه الجبال سيراً أصلاً. والخط يمنحهم **مدخلاً ومخرجاً وطريق عودة** عند كل محطة.',
   'in.c7.t': 'ثلاثة خطوط',
   'in.c7.p': 'تعمل الشبكة **بثلاثة أنواع من خطوط التلفريك**، لكلٍّ حجمه بحسب دوره: خطّ رئيسي على امتداد القمم، ووصلات فرعية نحو المنتجعات والبلدات، ووصلات محلية قصيرة بين المنحدرات.',
+  'g3.t': 'نظام التلفريك 3S', 'g3.p': 'خطّ رئيسي وثلاثة كابلات: **كابلان ثابتان للحمل** يحملان كل مقصورة، و**كابل جرّ متحرّك** يسحبها.', 'g3.f1': 'مقطع عرضي', 'g3.f2': 'واجهة جانبية', 'g3.track': 'كابلا الحمل الثابتان', 'g3.track.n': 'يحملان الثقل العمودي', 'g3.track.n2': 'متطابقان في المشهد الجانبي', 'g3.wheels': 'عجلات السير', 'g3.haul': 'كابل الجرّ المتحرّك', 'g3.haul2': 'كابل الجرّ', 'g3.haul.n': 'يؤمّن الجرّ', 'g3.grip': 'ملقط قابل للفصل', 'g3.arm': 'ذراع التعليق', 'g3.bogie': 'العربة / البوجي', 'g3.dir': 'اتجاه السير', 'g3.c1': 'ينتقل الحمل إلى الكابلين الثابتين.', 'g3.c2': 'مقصورة تصوّرية لثلاثين راكباً للخط الرئيسي.', 'g3.perf': 'الأداء على المسافات الطويلة', 'g3.perf.p': 'يقوم نظام 3S على **الفصل بين الحمل والدفع**: كابلا حمل ثابتان يحملان المقصورة على عربات بعجلات، فيما يؤمّن كابل جرّ متحرّك واحد الحركة. وبذلك لا يحتاج كابل الجرّ إلى حمل ثقل المقصورات، ما قد يقلّل خسائر الدحرجة واستهلاك الطاقة على الامتدادات الطويلة. ومع أنّ ثلاثة كابلات ومحطات أكثر تعقيداً ترفع كلفة الاستثمار الأولية، فإنّ **عدداً أقل من الأبراج وتشغيلاً مستقراً في الريح** وإمكان توفير الطاقة والصيانة على المدى الطويل تجعل من 3S استراتيجية مناسبة لخط Lebanese Alpine Line. وتتوقّف الوفورات الفعلية على المسار النهائي وظروف التشغيل.', 'g3.note': 'رسوم تصوّرية، من دون مقياس. مراجع تقنية: Doppelmayr (All Systems)؛ LEITNER (عربة 3S)؛ Nebelhornbahn (مفهوم الطاقة).',
   'in.c7.mapk': 'الخطوط على الخريطة', 'in.c7.map': 'اختر خطاً هنا أو في الأعلى، أو أشر إلى أحدها على الخريطة: تسير مقصوراته على امتداده.', 'in.m.ehdenT': 'إهدن', 'in.m.arzR': 'الأرز', 'in.m.laqlouq': 'اللقلوق', 'in.m.mzaar': 'المزار', 'in.m.zaarour': 'الزعرور', 'in.m.arzBase': 'قاعدة الأرز', 'in.m.megaLift': 'ميغا ليفت', 'in.m.jdib': 'جبل الديب', 'in.m.faucon': 'قمة فوكون', 'in.l.main': 'الخط الرئيسي', 'in.l.branch': 'الوصلات الفرعية', 'in.l.local': 'الوصلات المحلية',
   'in.l.main.r': 'الخط المشترك: من إهدن / الأرز إلى صنين على امتداد القمم',
   'in.l.branch.r': 'الخطوط المتفرّعة: من المحطات نحو المنتجعات والبلدات',
@@ -7978,6 +8012,63 @@ const Intro = (() => {
         <div class="in-grid"><div class="in-ln-body">${linesHTML()}</div><div><figure class="in-ln-ph"><img src="${img('gt-' + lineType)}" alt=""></figure><div class="in-cap-wrap">${capHTML()}</div><p class="in-ride">${T('in.ride')}</p></div></div>
         <div class="in-lnmap-wrap" data-l="${lineType}">${linesMapSVG()}<div class="in-lnmap-side"><div class="k">${P('in.c7.mapk')}</div><div class="in-lnmap-leg">${lnLegend()}</div><p class="in-hint">${P('in.c7.map')}</p></div></div>
         <div class="in-film">${DockFilm.html()}</div></section>`;
+  }
+
+  // Concept · the 3S rope system (after the three line sizes)
+  function g3SVG1() {
+    const L = (x, y, t, n, cls = '', a = 'start') => `<text x="${x}" y="${y}" text-anchor="${a}" class="g3-l ${cls}">${P(t)}</text>` + (n ? `<text x="${x}" y="${y + 15}" text-anchor="${a}" class="g3-n">${P(n)}</text>` : '');
+    return `<svg viewBox="0 0 560 330" class="g3-svg" role="img" aria-label="${P('g3.f1')}">
+      <line x1="280" y1="14" x2="280" y2="320" class="g3-axis"/>
+      <rect x="150" y="38" width="260" height="26" rx="12" class="g3-fill"/>
+      <circle cx="178" cy="54" r="13" class="g3-fill2"/><circle cx="178" cy="54" r="5" class="g3-o"/>
+      <circle cx="382" cy="54" r="13" class="g3-fill2"/><circle cx="382" cy="54" r="5" class="g3-o"/>
+      <circle cx="178" cy="80" r="6.5" class="g3-rope"/><circle cx="382" cy="80" r="6.5" class="g3-rope"/>
+      <line x1="150" y1="80" x2="206" y2="80" class="g3-thin"/><line x1="354" y1="80" x2="410" y2="80" class="g3-thin"/>
+      <rect x="264" y="64" width="32" height="48" class="g3-fill"/>
+      <rect x="268" y="96" width="24" height="16" rx="3" class="g3-grip"/><circle cx="280" cy="104" r="5" class="g3-haul"/>
+      <path d="M272 112 L288 112 L296 150 L264 150 Z" class="g3-fill"/>
+      <path d="M210 150 L350 150 L372 176 L372 254 Q372 266 360 266 L200 266 Q188 266 188 254 L188 176 Z" class="g3-fill2"/>
+      <path d="M216 160 L344 160 L362 182 L362 222 L198 222 L198 182 Z" class="g3-glass"/>
+      <line x1="280" y1="160" x2="280" y2="222" class="g3-thin"/>
+      <circle cx="238" cy="182" r="7" class="g3-o"/><path d="M230 210 L232 194 L244 194 L246 210 Z" class="g3-o"/>
+      <circle cx="322" cy="182" r="7" class="g3-o"/><path d="M314 210 L316 194 L328 194 L330 210 Z" class="g3-o"/>
+      <rect x="208" y="238" width="144" height="10" rx="3" class="g3-o"/>
+      <line x1="171" y1="80" x2="136" y2="80" class="g3-lead"/>${L(130, 74, 'g3.track', 'g3.track.n', '', 'end')}
+      <polyline points="392,46 410,32 540,32" class="g3-lead"/>${L(540, 26, 'g3.wheels', '', '', 'end')}
+      <polyline points="273,104 240,134 20,134" class="g3-lead b"/>${L(20, 128, 'g3.haul', 'g3.haul.n', 'b', 'start')}
+      <polyline points="290,110 340,140 540,140" class="g3-lead"/>${L(540, 134, 'g3.grip', '', '', 'end')}
+      <polyline points="286,140 340,196 540,196" class="g3-lead"/>${L(540, 190, 'g3.arm', '', '', 'end')}
+    </svg>`;
+  }
+  function g3SVG2() {
+    const L = (x, y, t, n, cls = '', a = 'start') => `<text x="${x}" y="${y}" text-anchor="${a}" class="g3-l ${cls}">${P(t)}</text>` + (n ? `<text x="${x}" y="${y + 15}" text-anchor="${a}" class="g3-n">${P(n)}</text>` : '');
+    return `<svg viewBox="0 0 560 330" class="g3-svg" role="img" aria-label="${P('g3.f2')}">
+      <path d="M170 48 L370 48 L384 60 L370 72 L170 72 L156 60 Z" class="g3-fill"/>
+      <path d="M196 72 a14 14 0 0 0 28 0 M256 72 a14 14 0 0 0 28 0 M316 72 a14 14 0 0 0 28 0" class="g3-fill2"/>
+      <line x1="0" y1="84" x2="560" y2="84" class="g3-track"/>
+      <rect x="258" y="74" width="44" height="22" rx="3" class="g3-fill"/>
+      <line x1="0" y1="118" x2="560" y2="118" class="g3-hline"/>
+      <rect x="266" y="108" width="28" height="18" rx="3" class="g3-grip"/>
+      <path d="M272 126 L288 126 L290 150 L262 196 L246 186 L272 148 Z" class="g3-fill"/>
+      <path d="M166 192 L394 192 L414 214 L414 276 Q414 288 402 288 L158 288 Q146 288 146 276 L146 214 Z" class="g3-fill2"/>
+      <path d="M170 202 L390 202 L404 218 L404 252 L156 252 L156 218 Z" class="g3-glass"/>
+      <line x1="218" y1="202" x2="218" y2="252" class="g3-thin"/><line x1="280" y1="202" x2="280" y2="252" class="g3-thin"/><line x1="342" y1="202" x2="342" y2="252" class="g3-thin"/>
+      <rect x="170" y="264" width="220" height="10" rx="3" class="g3-o"/>
+      <polyline points="200,50 182,26 20,26" class="g3-lead"/>${L(20, 20, 'g3.bogie', '', '', 'start')}
+      ${L(540, 60, 'g3.track', 'g3.track.n2', '', 'end')}
+      <polyline points="150,118 136,140 20,140" class="g3-lead b"/>${L(20, 134, 'g3.haul2', '', 'b', 'start')}
+      <line x1="430" y1="146" x2="530" y2="146" class="g3-arrow"/><path d="M530 141 L540 146 L530 151 Z" class="g3-arrowh"/>
+      <text x="540" y="166" text-anchor="end" class="g3-n b">${P('g3.dir')}</text>
+    </svg>`;
+  }
+  function g3Section() {
+    return `<section class="cc cc-3s in-ch" id="cc-3s"><div class="cc-k">${esc(i18n('pl.k'))}</div><h3>${P('g3.t')}</h3>
+        <p class="in-lead">${T('g3.p')}</p>
+        <div class="g3-grid">
+          <figure><figcaption class="g3-k"><b>01</b> ${P('g3.f1')}</figcaption>${g3SVG1()}<p class="muted g3-cap">${P('g3.c1')}</p></figure>
+          <figure><figcaption class="g3-k"><b>02</b> ${P('g3.f2')}</figcaption>${g3SVG2()}<p class="muted g3-cap">${P('g3.c2')}</p></figure>
+        </div>
+        <div class="g3-perf"><h4>${P('g3.perf')}</h4><p>${T('g3.perf.p')}</p><p class="muted g3-note">${P('g3.note')}</p></div></section>`;
   }
   function bindLines(scope) {
     lnRoot = scope.querySelector('#cc-lines'); if (!lnRoot) return;
@@ -8456,7 +8547,7 @@ const Intro = (() => {
   function close() { panel.classList.remove('on'); }
   function relang() { if (panel.classList.contains('on')) { const y = panel.scrollTop; render(); panel.scrollTop = y; onScroll(); drawSeason(); } else built = ''; }
   const startMid = () => { if (!shRaf && cmRoot) shRaf = requestAnimationFrame(shuttle); };
-  return { open, close, relang, linesSection, bindLines, startLines, midSection: midHTML, bindMid, startMid };
+  return { open, close, relang, linesSection, g3Section, bindLines, startLines, midSection: midHTML, bindMid, startMid };
 })();
 
 const Art = { refresh() {} };                       // set by the controller: re-place the drawings
