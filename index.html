@@ -452,6 +452,8 @@ html[lang="ar"] .tk-legend .g { margin-right: 0; margin-left: 12px; }
 #scalebar.persp .bar { opacity: 0; }
 #instruments button { color: var(--graphite); font-size: var(--t-xs); letter-spacing: .12em; text-transform: uppercase; }
 #instruments button:hover { color: var(--ink); }
+#offBtn[data-state="ready"] { color: var(--blue); }
+#offBtn[data-state="saving"] { color: var(--ink); }
 #north { width: 14px; height: 30px; }
 
 /* Hero (Lebanon level) */
@@ -1803,6 +1805,8 @@ html[lang="ar"] .bu-tot b { text-align: right; }
     padding: calc(var(--edge) + 58px) var(--edge) calc(var(--edge) + env(safe-area-inset-bottom)); overflow-y: auto;
     opacity: 0; visibility: hidden; transform: translateY(-12px); transition: opacity .35s, transform .45s var(--ease), visibility 0s linear .45s; }
   #mSheet.on { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; }
+  #mSheet .ms-off { margin-top: 10px; padding: 12px 14px; border: 1px solid var(--ink); background: none; color: var(--ink); font: inherit; font-size: 13px; letter-spacing: .1em; text-transform: uppercase; text-align: left; }
+  #mSheet .ms-off[data-state="ready"] { color: var(--blue); border-color: var(--blue); }
   #mSheet .ms-x { position: absolute; top: calc(var(--edge) - 4px); right: var(--edge); padding: 10px 14px; border: 1px solid var(--ink);
     background: none; color: var(--ink); font: 600 11px/1 var(--f); letter-spacing: .2em; text-transform: uppercase; }
   #mSheet .ms-x::before { content: "×"; font-size: 18px; font-weight: 300; margin-right: 8px; vertical-align: -2px; }
@@ -1946,6 +1950,7 @@ html[lang="ar"] .bu-tot b { text-align: right; }
   <div id="readout" aria-live="off">&nbsp;</div>
   <button id="themeBtn" title="Switch paper / night (N)">Night</button>
   <button id="fsBtn" title="Full screen (F)" data-i18n="fs">Full screen</button>
+  <button id="offBtn" title="Save the whole site on this device, to present without internet">Save offline</button>
 </div>
 
 <!-- Language menu (top-right "Language") -->
@@ -3032,7 +3037,19 @@ const DEM = (() => {
     return closeDone.get(st.id);
   }
   const active = () => levels.length > 0;
-  return { start, ensureStation, ensureClose, sample, active };
+  // every tile the site can ask for (country, corridor, stations, close-ups): used to save the site for offline use
+  function tileURLs(stations, bounds) {
+    const out = new Set();
+    const add = (b, z) => { const x0 = Math.floor(gx(b.lon0, z) / 256), x1 = Math.floor(gx(b.lon1, z) / 256), y0 = Math.floor(gy(b.lat1, z) / 256), y1 = Math.floor(gy(b.lat0, z) / 256);
+      for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) out.add(url(z, x, y)); };
+    let lat0 = Infinity, lat1 = -Infinity, lon0 = Infinity, lon1 = -Infinity;
+    stations.forEach(s => { lat0 = Math.min(lat0, s.lat); lat1 = Math.max(lat1, s.lat); lon0 = Math.min(lon0, s.lon); lon1 = Math.max(lon1, s.lon); });
+    const pad = .14;
+    add(bounds, 9); add({ lat0: lat0 - pad, lat1: lat1 + pad, lon0: lon0 - pad * 1.2, lon1: lon1 + pad * 1.2 }, 11);
+    stations.forEach(st => { add(around(st.lat, st.lon, 5), 13); add(around(st.lat, st.lon, 2.6), 14); });
+    return [...out];
+  }
+  return { start, ensureStation, ensureClose, sample, active, tileURLs };
 })();
 
 /* ---------- Contour extraction (marching squares + stitching) ---------- */
@@ -9970,7 +9987,51 @@ window.TECH_THUMBS = {
 window.BRO_THUMBS = { outside: window.EMBEDDED_ASSETS['brochure/outside'], inside: window.EMBEDDED_ASSETS['brochure/inside'] };
 window.BROCHURE_PDF = 'a/6953098080d8.pdf';
 </script>
-<script>if('serviceWorker' in navigator&&location.protocol==='https:'){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
+<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost')){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}</script>
+<script id="offline-js">
+/* Save for offline: asks the service worker to store every file, the fonts, the 3D libraries and all the terrain tiles,
+   so the site runs in class without a network. The button shows the progress, then "Offline ready". */
+const Offline = (() => {
+  const ok = 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost');
+  const L = {
+    en: { save: 'Save offline', saving: 'Saving', ready: 'Offline ready', retry: 'Saved, some files missing: try again', no: 'Offline needs the online site', off: 'No connection: connect once to save' },
+    fr: { save: 'Enregistrer hors ligne', saving: 'Enregistrement', ready: 'Prêt hors ligne', retry: 'Enregistré, fichiers manquants : réessayer', no: 'Le mode hors ligne nécessite le site en ligne', off: 'Pas de connexion : connectez-vous une fois' },
+    ar: { save: 'حفظ للاستخدام دون إنترنت', saving: 'جارٍ الحفظ', ready: 'جاهز دون إنترنت', retry: 'تمّ الحفظ مع نقص في بعض الملفات: أعد المحاولة', no: 'يتطلّب الحفظ الموقع على الإنترنت', off: 'لا اتصال: اتصل مرة واحدة للحفظ' } };
+  const t = k => (L[(document.documentElement.lang || 'en').slice(0, 2)] || L.en)[k];
+  let state = 'save', pct = 0;
+  const label = () => state === 'saving' ? `${t('saving')} ${pct} %` : t(state);
+  const paint = () => document.querySelectorAll('#offBtn, #mSheet .ms-off').forEach(b => { b.textContent = (state === 'ready' ? '✓ ' : '') + label(); b.dataset.state = state; });
+  const set = (s, p) => { state = s; if (p != null) pct = p; paint(); };
+  function extra() {
+    const urls = [];
+    document.querySelectorAll('link[rel="stylesheet"]').forEach(l => { if (/^https:/.test(l.href)) urls.push(l.href); });
+    try { Object.values(CONFIG.libs || {}).forEach(u => urls.push(u)); } catch (e) {}
+    try { DEM.tileURLs(STATIONS, { lat0: GEO.lat0, lat1: GEO.lat1, lon0: GEO.lon0, lon1: GEO.lon1 }).forEach(u => urls.push(u)); } catch (e) {}
+    return urls;
+  }
+  async function sw() { const r = await navigator.serviceWorker.ready; return r.active; }
+  async function save() {
+    if (!ok) { set('no'); return; }
+    if (state === 'saving') return;
+    if (!navigator.onLine) { set('off'); return; }
+    set('saving', 0);
+    (await sw()).postMessage({ type: 'save', urls: extra() });
+  }
+  if (ok) {
+    navigator.serviceWorker.addEventListener('message', e => {
+      const d = e.data || {};
+      if (d.type === 'progress') set('saving', Math.min(99, Math.floor(100 * d.done / Math.max(1, d.total))));
+      if (d.type === 'saved') set(d.failed ? 'retry' : 'ready');
+      if (d.type === 'status' && state !== 'saving') set(d.ready ? 'ready' : 'save');
+    });
+    sw().then(a => a && a.postMessage({ type: 'status' })).catch(() => {});
+  }
+  document.addEventListener('click', e => { if (e.target.closest('#offBtn, #mSheet .ms-off')) { e.preventDefault(); save(); } });
+  new MutationObserver(paint).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+  document.addEventListener('DOMContentLoaded', paint); paint();
+  return { save, label, state: () => state };
+})();
+</script>
 <script id="phone-ux-js">
 /* Phone only: a Menu sheet, a header bar on open pages, hero figures in pairs. Does nothing on a computer. */
 (() => {
@@ -10037,6 +10098,7 @@ window.BROCHURE_PDF = 'a/6953098080d8.pdf';
       <button type="button" class="ms-x">${(document.querySelector('.panel > .close') || {}).textContent || 'Close'}</button>
       <ol>${items}</ol>
       <button type="button" class="ms-tk" data-go="tickets">${label('tickets')}</button>
+      <button type="button" class="ms-off">${window.Offline ? Offline.label() : 'Save offline'}</button>
       <div class="ms-lang">${[['en', 'English'], ['fr', 'Français'], ['ar', 'العربية']].map(([c, t]) => `<button type="button" data-lang="${c}"${lang.startsWith(c) ? ' class="cur"' : ''}>${t}</button>`).join('')}</div>
       <p class="ms-foot">Raymond Roukoz Azzi · USEK School of Architecture · 2026</p>`;
     sh.classList.add('on'); sh.scrollTop = 0;
